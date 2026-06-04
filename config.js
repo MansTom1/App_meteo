@@ -1,3 +1,32 @@
+const keycloak = new Keycloak({
+  url: "http://localhost:8080",
+  realm: "app-meteo",
+  clientId: "app_meteo"
+});
+
+keycloak.init({
+  onLoad: "login-required"
+}).then((authenticated) => {
+
+  console.log("Authentifié :", authenticated);
+  console.log("Utilisateur :", keycloak.tokenParsed.preferred_username);
+
+  const roles = keycloak.tokenParsed.realm_access.roles;
+
+  console.log("Rôles :", roles);
+
+  if (roles.includes("ADMIN")) {
+    console.log("Connexion en tant qu'administrateur");
+  }
+
+  if (roles.includes("USER")) {
+    console.log("Connexion en tant qu'utilisateur");
+  }
+
+}).catch((error) => {
+  console.error("Erreur Keycloak :", error);
+});
+
 /*
   Appel OpenWeatherMap :
   - async/await : attend la réponse réseau sans figer la page
